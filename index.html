@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyCast - Cuaca Dunia</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Space+Grotesk:wght@600&display=swap');
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(160deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+      letter-spacing: 1px;
+      color: #00e5ff;
+      text-shadow: 0 0 10px rgba(0,229,255,0.6);
+    }
+
+    .search-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 40px;
+    }
+
+    input {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 15px;
+      font-size: 1rem;
+      width: 250px;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      box-shadow: 0 0 10px #00e5ff;
+    }
+
+    button {
+      background: linear-gradient(45deg, #00e5ff, #7c4dff);
+      border: none;
+      border-radius: 12px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 15px rgba(124,77,255,0.4);
+    }
+
+    .weather-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      width: 350px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      text-align: center;
+      animation: fadeIn 1s ease;
+    }
+
+    .weather-card h2 {
+      font-size: 1.8rem;
+      color: #00e5ff;
+      margin-bottom: 10px;
+    }
+
+    .weather-icon {
+      font-size: 4rem;
+      margin: 15px 0;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .data p {
+      margin: 8px 0;
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    footer {
+      position: absolute;
+      bottom: 10px;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.6);
+    }
+  </style>
+</head>
+<body>
+  <h1>🌎 SkyCast</h1>
+  <div class="search-container">
+    <input type="text" id="lokasiInput" placeholder="Cari kota / negara...">
+    <button id="btnCari">Cari</button>
+  </div>
+
+  <div class="weather-card" id="cuacaCard" style="display:none;">
+    <h2 id="lokasiNama"></h2>
+    <div class="weather-icon" id="ikonCuaca">☀️</div>
+    <div class="data">
+      <p><strong>Negara:</strong> <span id="negara"></span></p>
+      <p><strong>Provinsi:</strong> <span id="provinsi"></span></p>
+      <p><strong>Kecamatan:</strong> <span id="kecamatan"></span></p>
+      <p><strong>Suhu:</strong> <span id="suhu"></span> °C</p>
+      <p><strong>Kelembapan:</strong> <span id="kelembapan"></span>%</p>
+      <p><strong>Cuaca:</strong> <span id="cuacaHariIni"></span></p>
+      <p><strong>Longitude:</strong> <span id="longitude"></span></p>
+      <p><strong>Latitude:</strong> <span id="latitude"></span></p>
+    </div>
+  </div>
+
+  <footer>Powered by WeatherAPI • Designed with ❤️</footer>
+
+  <script>
+    const apiKey = "193355d4bb604499bb220743250710";
+
+    const icons = {
+      'Sunny': '☀️',
+      'Clear': '🌙',
+      'Partly cloudy': '⛅',
+      'Cloudy': '☁️',
+      'Overcast': '🌥️',
+      'Rain': '🌧️',
+      'Thunderstorm': '⛈️',
+      'Snow': '❄️',
+      'Mist': '🌫️',
+    };
+
+    function getWeather(location) {
+      const url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${location}&aqi=no`;
+      $.ajax({
+        url: url,
+        method: "GET",
+        success: function(data) {
+          $("#cuacaCard").fadeIn();
+          $("#lokasiNama").text(data.location.name);
+          $("#negara").text(data.location.country);
+          $("#provinsi").text(data.location.region || "-");
+          $("#kecamatan").text(data.location.tz_id || "-");
+          $("#suhu").text(data.current.temp_c);
+          $("#kelembapan").text(data.current.humidity);
+          $("#cuacaHariIni").text(data.current.condition.text);
+          $("#longitude").text(data.location.lon);
+          $("#latitude").text(data.location.lat);
+
+          const kondisi = data.current.condition.text;
+          const icon = icons[kondisi] || '🌤️';
+          $("#ikonCuaca").text(icon);
+        },
+        error: function(err) {
+          alert("Lokasi tidak ditemukan atau terjadi kesalahan!");
+          console.error(err);
+        }
+      });
+    }
+
+    $("#btnCari").on("click", function() {
+      const lokasi = $("#lokasiInput").val();
+      if(lokasi.trim() !== "") {
+        getWeather(lokasi);
+      } else {
+        alert("Masukkan nama lokasi terlebih dahulu!");
+      }
+    });
+
+    $(document).ready(function() {
+      getWeather("Yogyakarta");
+    });
+  </script>
+</body>
+</html>
